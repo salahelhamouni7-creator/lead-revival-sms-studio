@@ -32,7 +32,7 @@ const STATUS: Record<string, string> = {
 function parseCsv(text: string): Lead[] {
   const lines = text.trim().split(/\r?\n/).filter(Boolean);
   if (lines.length < 2) return [];
-  const head = lines[0].toLowerCase().split(",").map((s) => s.trim());
+  const head = (lines[0] ?? "").toLowerCase().split(",").map((s) => s.trim());
   const idx = (k: string) => head.findIndex((h) => h.includes(k));
   const [n, p, i] = [idx("name"), idx("phone"), idx("industr")];
   return lines.slice(1, 51).map((l) => {
@@ -78,7 +78,7 @@ function Uploader({ leads, setLeads }: { leads: Lead[]; setLeads: (l: Lead[]) =>
                 <td className="py-2.5 font-medium">{l.name}</td>
                 <td className="font-mono text-xs text-muted-foreground">{l.phone}</td>
                 <td>{l.industry}</td>
-                <td><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[l.status] ?? STATUS.Queued}`}>{l.status}</span></td>
+                <td><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[l.status] ?? STATUS["Queued"]}`}>{l.status}</span></td>
               </tr>
             ))}
           </tbody>
@@ -100,7 +100,7 @@ function HookGen({ onUse }: { onUse: (s: string) => void }) {
   const [ind, setInd] = useState("HVAC");
   const [name, setName] = useState("Mike");
   const [i, setI] = useState(0);
-  const msg = `Hey ${name || "there"}, ${HOOKS[ind][i % HOOKS[ind].length]}`;
+  const msg = `Hey ${name || "there"}, ${(HOOKS[ind] ?? [""])[i % (HOOKS[ind]?.length ?? 1)]}`;
   const words = msg.split(/\s+/).length;
   return (
     <div className="panel p-5 sm:p-6">
