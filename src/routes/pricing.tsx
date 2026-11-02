@@ -4,10 +4,10 @@ import { Shell, CHECKOUT_URL } from "@/components/Shell";
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — DeadLead AI $49 Lifetime Launch License" },
-      { name: "description", content: "One payment of $49. Lifetime access to DeadLead AI database reactivation." },
-      { property: "og:title", content: "DeadLead AI — $49 Lifetime License" },
-      { property: "og:description", content: "Unlimited reactivation campaigns for a one-time $49." },
+      { title: "Pricing — DeadLead AI $49 Lifetime & $997 Agency White-Label Licenses" },
+      { name: "description", content: "One payment of $49 for lifetime access, or $997 for the Agency White-Label License with unlimited client sub-accounts and full reseller rights." },
+      { property: "og:title", content: "DeadLead AI — $49 Lifetime & $997 Agency Licenses" },
+      { property: "og:description", content: "Unlimited reactivation campaigns for $49, or white-label the whole platform for your agency at $997." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -25,27 +25,54 @@ const FEATURES = [
   "No monthly fees, ever",
 ];
 
+const AGENCY_FEATURES = [
+  "Unlimited Client Sub-Accounts (Manage unlimited contractor databases)",
+  "100% White-Label (Add your agency logo, custom colors & domain)",
+  "Export Client Found-Cash ROI PDF Reports",
+  "Full Commercial Reseller Rights (Charge clients $500–$1,500/mo)",
+  "Priority VIP Zoom & WhatsApp Onboarding",
+];
+
 function Pricing() {
   return (
     <Shell>
-      <section className="mx-auto max-w-xl px-4 py-16 text-center">
+      <section className="mx-auto max-w-5xl px-4 py-16 text-center">
         <h1 className="text-4xl font-extrabold sm:text-5xl">One price. <span className="text-primary">Forever.</span></h1>
         <p className="mt-3 text-muted-foreground">Launch pricing — goes up soon.</p>
-        <div className="panel glow mt-10 p-8 text-left">
-          <div className="font-mono text-xs uppercase tracking-wider text-primary">Lifetime Launch License</div>
-          <div className="mt-3 flex items-end gap-2">
-            <span className="font-mono text-6xl font-bold">$49</span>
-            <span className="mb-2 text-muted-foreground line-through">$497</span>
+        <div className="mt-10 grid gap-8 text-left md:grid-cols-2">
+          <div className="panel p-8">
+            <div className="font-mono text-xs uppercase tracking-wider text-primary">Lifetime Launch License</div>
+            <div className="mt-3 flex items-end gap-2">
+              <span className="font-mono text-6xl font-bold">$49</span>
+              <span className="mb-2 text-muted-foreground line-through">$497</span>
+            </div>
+            <ul className="mt-6 space-y-3">
+              {FEATURES.map((f) => (
+                <li key={f} className="flex gap-3 text-sm">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-xs text-primary">✓</span>{f}
+                </li>
+              ))}
+            </ul>
+            <a href={CHECKOUT_URL} className="btn-primary mt-8 w-full text-lg">Get Lifetime Access →</a>
+            <p className="mt-3 text-center text-xs text-muted-foreground">Secure checkout via Lemon Squeezy</p>
           </div>
-          <ul className="mt-6 space-y-3">
-            {FEATURES.map((f) => (
-              <li key={f} className="flex gap-3 text-sm">
-                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-xs text-primary">✓</span>{f}
-              </li>
-            ))}
-          </ul>
-          <a href={CHECKOUT_URL} className="btn-primary mt-8 w-full text-lg">Get Lifetime Access →</a>
-          <p className="mt-3 text-center text-xs text-muted-foreground">Secure checkout via Lemon Squeezy</p>
+          <div className="panel glow relative p-8">
+            <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">For Marketing Agencies &amp; HighLevel Users</span>
+            <div className="font-mono text-xs uppercase tracking-wider text-primary">Agency White-Label License</div>
+            <div className="mt-3 flex items-end gap-2">
+              <span className="font-mono text-6xl font-bold">$997</span>
+              <span className="mb-2 text-muted-foreground">One-time Lifetime Deal</span>
+            </div>
+            <ul className="mt-6 space-y-3">
+              {AGENCY_FEATURES.map((f) => (
+                <li key={f} className="flex gap-3 text-sm">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-xs text-primary">✓</span>{f}
+                </li>
+              ))}
+            </ul>
+            <a href={CHECKOUT_URL} className="btn-primary mt-8 w-full text-lg">Claim Agency License ($997)</a>
+            <p className="mt-3 text-center text-xs text-muted-foreground">Secure checkout via Lemon Squeezy</p>
+          </div>
         </div>
       </section>
     </Shell>
