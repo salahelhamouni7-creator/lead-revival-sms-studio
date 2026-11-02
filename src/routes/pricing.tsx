@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Shell, CHECKOUT_URL } from "@/components/Shell";
+import { Shell, CHECKOUT_URL, AGENCY_CHECKOUT_URL } from "@/components/Shell";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -70,7 +70,7 @@ function Pricing() {
                 </li>
               ))}
             </ul>
-            <a href={CHECKOUT_URL} className="btn-primary mt-8 w-full text-lg">Claim Agency License ($997)</a>
+            <a href={AGENCY_CHECKOUT_URL} className="btn-primary mt-8 w-full text-lg">Claim Agency License ($997)</a>
             <p className="mt-3 text-center text-xs text-muted-foreground">Secure checkout via Lemon Squeezy</p>
           </div>
         </div>
