@@ -70,7 +70,7 @@ function Pricing() {
                 </li>
               ))}
             </ul>
-            <a href={CHECKOUT_URL} className="btn-primary mt-8 w-full text-lg">Claim Agency License ($997)</a>
+            <a href={AGENCY_CHECKOUT_URL} className="btn-primary mt-8 w-full text-lg">Claim Agency License ($997)</a>
             <p className="mt-3 text-center text-xs text-muted-foreground">Secure checkout via Lemon Squeezy</p>
           </div>
         </div>
