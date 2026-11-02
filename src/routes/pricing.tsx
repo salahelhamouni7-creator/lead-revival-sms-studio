@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Shell, CHECKOUT_URL } from "@/components/Shell";
+import { Shell, CHECKOUT_URL, AGENCY_CHECKOUT_URL } from "@/components/Shell";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
