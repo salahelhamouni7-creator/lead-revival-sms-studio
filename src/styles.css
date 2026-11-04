@@ -33,6 +33,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-bubble: var(--bubble);
+  --color-gold: var(--gold);
 }
 
 :root {
@@ -57,6 +58,7 @@
   --input: oklch(1 0 0 / 12%);
   --ring: oklch(0.765 0.177 163.223);
   --bubble: oklch(0.27 0.04 262);
+  --gold: oklch(0.83 0.14 90);
   --glow: 0 0 40px -8px color-mix(in oklab, var(--primary) 60%, transparent);
 }
 
@@ -90,6 +92,14 @@
   font-weight: 700; border-radius: var(--radius-lg); padding: .8rem 1.4rem;
   box-shadow: var(--glow); transition: transform .15s, filter .15s;
   &:hover { filter: brightness(1.1); transform: translateY(-1px); }
+}
+@utility panel-vip {
+  border-radius: var(--radius-2xl);
+  padding: 2px;
+  background: linear-gradient(135deg, var(--gold), var(--primary) 60%, var(--gold));
+  box-shadow:
+    0 0 60px -10px color-mix(in oklab, var(--gold) 55%, transparent),
+    0 0 40px -12px color-mix(in oklab, var(--primary) 60%, transparent);
 }
 @utility btn-ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
