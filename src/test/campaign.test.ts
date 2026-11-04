@@ -17,8 +17,8 @@ describe("license codes", () => {
 describe("campaign", () => {
   it("parses quoted CSV and fills template", () => {
     const leads = parseLeads('Name,Phone,Service,Last Visit\n"Mike Smith",555-1,"HVAC, Repair",2024-01-01');
-    expect(leads[0].industry).toBe("HVAC, Repair");
-    expect(renderSms("Hey {name}, {industry}?", leads[0])).toBe("Hey Mike, hvac, repair?");
+    expect(leads[0]!.industry).toBe("HVAC, Repair");
+    expect(renderSms("Hey {name}, {industry}?", leads[0]!)).toBe("Hey Mike, hvac, repair?");
   });
   it("sample has 50 leads and export has a row each", () => {
     const leads = parseLeads(sampleCsv());

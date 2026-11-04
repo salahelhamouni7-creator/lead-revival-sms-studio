@@ -29,7 +29,7 @@ export function parseCsvRows(text: string): string[][] {
 export function parseLeads(text: string): Lead[] {
   const rows = parseCsvRows(text.replace(/^\uFEFF/, ""));
   if (rows.length < 2) return [];
-  const head = rows[0].map((h) => h.trim().toLowerCase());
+  const head = (rows[0] ?? []).map((h) => h.trim().toLowerCase());
   const find = (...keys: string[]) => head.findIndex((h) => keys.some((k) => h.includes(k)));
   const first = find("first");
   const n = first >= 0 ? first : find("name");
