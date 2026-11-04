@@ -19,6 +19,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <nav className="flex items-center gap-4 sm:gap-6">
             <Link to="/dashboard" className={nav} activeProps={{ className: "text-primary" }}>Dashboard</Link>
             <Link to="/pricing" className={nav} activeProps={{ className: "text-primary" }}>Pricing</Link>
+            <RedeemButton />
             <a href={CHECKOUT_URL} className="btn-primary hidden !px-4 !py-2 text-sm sm:inline-flex">Get $49 License</a>
           </nav>
         </div>
