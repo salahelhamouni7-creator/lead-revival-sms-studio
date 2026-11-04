@@ -1,0 +1,89 @@
+export type Lead = { name: string; phone: string; industry: string; lastVisit: string };
+
+export const DEFAULT_TEMPLATE = "Hey {name}, still need help with your {industry}?";
+
+/** RFC-ish CSV parser supporting quoted fields with commas/quotes. */
+export function parseCsvRows(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur); cur = "";
+      if (row.some((c) => c.trim())) rows.push(row);
+      row = [];
+    } else cur += ch;
+  }
+  row.push(cur);
+  if (row.some((c) => c.trim())) rows.push(row);
+  return rows;
+}
+
+export function parseLeads(text: string): Lead[] {
+  const rows = parseCsvRows(text.replace(/^\uFEFF/, ""));
+  if (rows.length < 2) return [];
+  const head = (rows[0] ?? []).map((h) => h.trim().toLowerCase());
+  const find = (...keys: string[]) => head.findIndex((h) => keys.some((k) => h.includes(k)));
+  const first = find("first");
+  const n = first >= 0 ? first : find("name");
+  const p = find("phone", "mobile", "cell", "tel");
+  const ind = find("service", "industr", "category", "job");
+  const lv = find("last", "visit", "date");
+  return rows.slice(1).map((c) => ({
+    name: (c[n] ?? "").trim(),
+    phone: (c[p] ?? "").trim(),
+    industry: (c[ind] ?? "").trim() || "service",
+    lastVisit: (c[lv] ?? "").trim(),
+  })).filter((l) => l.name || l.phone);
+}
+
+export function firstName(name: string) {
+  return name.trim().split(/\s+/)[0] || "there";
+}
+
+export function renderSms(template: string, l: Lead) {
+  return template
+    .replace(/\{name\}/gi, firstName(l.name))
+    .replace(/\{fullname\}/gi, l.name || "there")
+    .replace(/\{industry\}/gi, l.industry.toLowerCase())
+    .replace(/\{lastvisit\}/gi, l.lastVisit || "a while back");
+}
+
+const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+
+export function toCampaignCsv(leads: Lead[], template: string) {
+  const lines = [["Name", "First Name", "Phone", "Industry", "Last Visit", "SMS Message"].join(",")];
+  for (const l of leads) lines.push([l.name, firstName(l.name), l.phone, l.industry, l.lastVisit, renderSms(template, l)].map(esc).join(","));
+  return lines.join("\n");
+}
+
+export function smsHref(phone: string, body: string) {
+  return `sms:${phone.replace(/[^\d+]/g, "")}?body=${encodeURIComponent(body)}`;
+}
+
+export function sampleCsv(): string {
+  const firsts = ["Mike","Sarah","Jennifer","Ashley","David","Chris","Laura","James","Emily","Robert"];
+  const lasts = ["Thompson","Collins","Park","Rivera","Nguyen"];
+  const inds = ["HVAC","Roofing","Cosmetic Dentistry","Med Spa","Plumbing"];
+  const rows = ["Name,Phone,Service,Last Visit"];
+  for (let i = 0; i < 50; i++) {
+    const m = String((i % 12) + 1).padStart(2, "0");
+    rows.push(`${firsts[i % 10]} ${lasts[Math.floor(i / 10)]},(512) 555-${String(1000 + i * 37).slice(-4)},${inds[i % 5]},2024-${m}-${String((i % 27) + 1).padStart(2, "0")}`);
+  }
+  return rows.join("\n");
+}
+
+export function downloadText(text: string, filename: string, type = "text/csv;charset=utf-8") {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
