@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { RedeemButton } from "@/components/RedeemModal";
 
 export const CHECKOUT_URL =
   "https://dopamineos-pro.lemonsqueezy.com/checkout/buy/b68cabab-57cb-4b44-a672-764c1ff889a0";
@@ -10,7 +11,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const nav = "text-sm text-muted-foreground hover:text-foreground transition-colors";
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
+      <header className="print:hidden sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
             <span className="grid h-7 w-7 place-items-center rounded-md bg-primary text-primary-foreground glow">☠</span>
@@ -25,7 +26,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main>{children}</main>
-      <footer className="border-t py-8 text-center text-xs text-muted-foreground">
+      <footer className="print:hidden border-t py-8 text-center text-xs text-muted-foreground">
         © 2026 DeadLead AI · Reactivate the cash already in your CRM.
       </footer>
     </div>
