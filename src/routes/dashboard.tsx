@@ -24,7 +24,7 @@ const BRAND_KEY = "deadlead_brand";
 type Brand = { on: boolean; name: string; color: string };
 
 function Dashboard() {
-  const { active } = useLicense();
+  const { active, isAppSumo } = useLicense();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [file, setFile] = useState<string | null>(null);
   const [template, setTemplate] = useState(DEFAULT_TEMPLATE);
@@ -69,7 +69,11 @@ function Dashboard() {
             <div>
               <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
               <p className="text-muted-foreground">
-                {active ? "Pro license active — all tools unlocked." : "Free mode — redeem a code in the top bar to unlock Pro."}
+                {active
+                  ? isAppSumo
+                    ? "AppSumo Lifetime Access unlocked — every dashboard tool is available."
+                    : "Lifetime license active — every dashboard tool is available."
+                  : "Free mode — redeem a code in the top bar to unlock Lifetime Access."}
               </p>
             </div>
             {!active && <a href={CHECKOUT_URL} className="btn-primary">Get Lifetime License — $49</a>}
