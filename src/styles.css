@@ -59,6 +59,11 @@
   --ring: oklch(0.765 0.177 163.223);
   --bubble: oklch(0.27 0.04 262);
   --gold: oklch(0.83 0.14 90);
+  --brand-ink: oklch(0.16 0 0);
+  --brand-paper: oklch(1 0 0);
+  --report-background: oklch(1 0 0);
+  --report-foreground: oklch(0.23 0 0);
+  --report-border: oklch(0.85 0 0);
   --glow: 0 0 40px -8px color-mix(in oklab, var(--primary) 60%, transparent);
 }
 
@@ -74,7 +79,7 @@
       linear-gradient(to bottom, oklch(1 0 0 / 3%) 1px, transparent 1px);
     background-size: 100% 100%, 48px 48px, 48px 48px;
   }
-  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
   input[type="range"] { accent-color: var(--primary); }
 }
 
@@ -106,4 +111,16 @@
   border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .8rem 1.4rem;
   font-weight: 600; transition: background .15s;
   &:hover { background: var(--secondary); }
+}
+
+.client-report { background: var(--report-background); color: var(--report-foreground); overflow-wrap: anywhere; }
+.client-report * { border-color: var(--report-border); }
+.client-report header { border-top: 4px solid var(--primary); padding-top: 1.5rem; }
+.client-report h2 { color: var(--report-foreground); }
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body { background: var(--report-background); color: var(--report-foreground); background-image: none; }
+  .client-report { padding: 0; print-color-adjust: exact; }
+  .client-report header, .client-report dl, .client-report tr { break-inside: avoid; }
+  [data-sonner-toaster] { display: none !important; }
 }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Shell, CHECKOUT_URL, AGENCY_CHECKOUT_URL } from "@/components/Shell";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -16,20 +17,20 @@ export const Route = createFileRoute("/pricing")({
 });
 
 const FEATURES = [
-  "Unlimited CSV / Excel uploads",
-  "AI 9-word SMS hook generator",
+  "Unlimited CSV uploads",
+  "Personalized 9-word SMS generator",
   "Industry templates: HVAC, Roofing, Dentistry, Med Spa",
-  "Automated reply handling & calendar booking",
+  "One-tap SMS links and Twilio / HighLevel CSV export",
   "Found Cash ROI reporting dashboard",
   "All future updates included",
   "No monthly fees, ever",
 ];
 
 const AGENCY_FEATURES = [
-  "Unlimited Client Sub-Accounts (Manage unlimited contractor databases)",
-  "100% White-Label (Add your agency logo, custom colors & domain)",
+  "Unlimited client campaigns (Upload contractor databases)",
+  "White-label branding (Agency name, uploaded logo or Logo URL, custom brand color)",
   "Export Client Found-Cash ROI PDF Reports",
-  "Full Commercial Reseller Rights (Charge clients $500–$1,500/mo)",
+  "Full Commercial Reseller Rights (Charge local clients $500–$1,000/mo)",
   "Priority VIP Zoom & WhatsApp Onboarding",
 ];
 
@@ -38,7 +39,7 @@ function Pricing() {
     <Shell>
       <section className="mx-auto max-w-5xl px-4 py-16 text-center">
         <h1 className="text-4xl font-extrabold sm:text-5xl">One price. <span className="text-primary">Forever.</span></h1>
-        <p className="mt-3 text-muted-foreground">Launch pricing — goes up soon.</p>
+        <p className="mt-3 text-muted-foreground">Lifetime access for contractors and agencies. One payment, no subscription.</p>
         <div className="mt-10 space-y-8 text-left">
           <div className="panel-vip relative">
             <div className="panel relative h-full rounded-[calc(var(--radius-2xl)-2px)] border-0 bg-card p-8">
@@ -50,8 +51,8 @@ function Pricing() {
                   <div className="font-mono text-xs uppercase tracking-wider text-gold">Agency White-Label Bundle</div>
                   <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">DeadLead AI — Agency White-Label Bundle</h2>
                   <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-                    Everything in the Agency License: unlimited client sub-accounts, 100% white-label, reseller rights,
-                    VIP onboarding — the complete done-with-you reactivation system for your agency.
+                    Rebrand the tool with your agency name, logo and colors, then resell SMS reactivation to local clients
+                    for $500–$1,000/mo. Includes commercial reseller rights, Client ROI PDF reports and VIP onboarding.
                   </p>
                 </div>
                 <div className="text-right">
@@ -63,10 +64,10 @@ function Pricing() {
                 </div>
               </div>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href="https://lead-revival-sms-studio.lovable.app" target="_blank" rel="noreferrer" className="btn-ghost flex-1 text-lg">
+                <Button asChild variant="outline" className="h-auto min-h-12 flex-1 whitespace-normal text-lg"><a href="https://lead-revival-sms-studio.lovable.app" target="_blank" rel="noreferrer">
                   Test Live Demo →
-                </a>
-                <a href={AGENCY_CHECKOUT_URL} className="btn-primary flex-1 text-lg">Claim Agency License ($997)</a>
+                </a></Button>
+                <Button asChild className="h-auto min-h-12 flex-1 whitespace-normal text-lg"><a href={AGENCY_CHECKOUT_URL}>Claim Agency License ($997)</a></Button>
               </div>
               <p className="mt-3 text-center text-xs text-muted-foreground">Secure checkout via Lemon Squeezy</p>
             </div>
@@ -89,9 +90,10 @@ function Pricing() {
             <p className="mt-3 text-center text-xs text-muted-foreground">Secure checkout via Lemon Squeezy</p>
           </div>
           <div className="panel glow relative p-8">
-            <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">For Marketing Agencies &amp; HighLevel Users</span>
-            <div className="font-mono text-xs uppercase tracking-wider text-primary">Agency White-Label License</div>
-            <div className="mt-3 flex items-end gap-2">
+            <span className="block rounded-md bg-primary px-3 py-2 text-center text-xs font-semibold text-primary-foreground">For Marketing Agencies &amp; HighLevel Users</span>
+            <h2 className="mt-4 text-xl font-bold text-primary">Agency White-Label ($997)</h2>
+            <p className="mt-3 text-sm text-muted-foreground">Rebrand the tool as your agency and sell SMS reactivation to local clients for $500–$1,000/mo.</p>
+            <div className="mt-3 flex flex-wrap items-end gap-2">
               <span className="font-mono text-6xl font-bold">$997</span>
               <span className="mb-2 text-muted-foreground">One-time Lifetime Deal</span>
             </div>
@@ -102,7 +104,8 @@ function Pricing() {
                 </li>
               ))}
             </ul>
-            <a href={AGENCY_CHECKOUT_URL} className="btn-primary mt-8 w-full text-lg">Claim Agency License ($997)</a>
+            <Button asChild className="mt-8 h-auto min-h-12 w-full whitespace-normal text-lg"><a href={AGENCY_CHECKOUT_URL}>Claim Agency License ($997)</a></Button>
+            <p className="mt-3 text-xs text-muted-foreground">Client retainers are your own pricing; income is not guaranteed. SMS sending costs are separate.</p>
             <p className="mt-3 text-center text-xs text-muted-foreground">Secure checkout via Lemon Squeezy</p>
           </div>
           </div>

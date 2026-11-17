@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Shell, CHECKOUT_URL } from "@/components/Shell";
+import { Shell, CHECKOUT_URL, AGENCY_CHECKOUT_URL } from "@/components/Shell";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -126,6 +127,9 @@ function Index() {
         <Simulator />
       </section>
       <section className="mx-auto max-w-6xl px-4 pb-16"><Calculator /></section>
+      <section className="mx-auto max-w-6xl border-y px-4 py-10 mb-16">
+        <div className="flex flex-wrap items-center justify-between gap-6"><div className="max-w-2xl"><h2 className="text-2xl font-bold">Agency White-Label ($997)</h2><p className="mt-3 text-muted-foreground">Lifetime commercial reseller rights. Rebrand with your agency name, logo and colors, export branded Client ROI reports, and resell SMS reactivation to local clients for $500–$1,000/mo.</p></div><div className="flex flex-wrap gap-3"><Button asChild className="h-auto min-h-11 whitespace-normal"><a href={AGENCY_CHECKOUT_URL}>Claim Agency License ($997)</a></Button><Button asChild variant="outline"><Link to="/pricing">Compare plans</Link></Button></div></div>
+      </section>
       <section className="mx-auto grid max-w-6xl gap-4 px-4 pb-20 sm:grid-cols-3">
         {[["01", "Upload", "Drop in any old customer CSV or Excel file."], ["02", "Hook", "AI writes a 9-word text that feels personal."], ["03", "Book", "Replies get handled and booked on your calendar."]].map(([n, t, d]) => (
           <div key={n} className="panel p-6">

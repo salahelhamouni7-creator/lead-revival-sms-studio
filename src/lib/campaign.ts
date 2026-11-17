@@ -1,29 +1,17 @@
+import Papa from "papaparse";
+
 export type Lead = { name: string; phone: string; industry: string; lastVisit: string };
 
-export const DEFAULT_TEMPLATE = "Hey {name}, still need help with your {industry}?";
+export const DEFAULT_TEMPLATE = "Hey {name}, still need help? Let's get you booked.";
+export const SMS_TEMPLATES = [DEFAULT_TEMPLATE, "Hi {name}, still interested? We have openings this week.", "Hey {name}, ready to reconnect? Let's talk this week."];
 
-/** RFC-ish CSV parser supporting quoted fields with commas/quotes. */
+/** Spreadsheet CSV parsing with delimiter detection and quoted fields. */
 export function parseCsvRows(text: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [], cur = "", q = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (q) {
-      if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
-      else if (ch === '"') q = false;
-      else cur += ch;
-    } else if (ch === '"') q = true;
-    else if (ch === ",") { row.push(cur); cur = ""; }
-    else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && text[i + 1] === "\n") i++;
-      row.push(cur); cur = "";
-      if (row.some((c) => c.trim())) rows.push(row);
-      row = [];
-    } else cur += ch;
+  const result = Papa.parse<string[]>(text.replace(/^\uFEFF/, ""), { skipEmptyLines: "greedy" });
+  if (result.errors.some((e) => e.code === "MissingQuotes" || e.code === "InvalidQuotes")) {
+    throw new Error("The CSV contains an unfinished quoted field. Save it as CSV again and retry.");
   }
-  row.push(cur);
-  if (row.some((c) => c.trim())) rows.push(row);
-  return rows;
+  return result.data;
 }
 
 export function parseLeads(text: string): Lead[] {
@@ -34,10 +22,12 @@ export function parseLeads(text: string): Lead[] {
   const first = find("first");
   const n = first >= 0 ? first : find("name");
   const p = find("phone", "mobile", "cell", "tel");
+  if (n < 0 || p < 0) throw new Error("Your CSV needs Name (or First Name) and Phone (or Mobile) column headers.");
+  const last = head.findIndex((h) => /last\s*name|surname/.test(h));
   const ind = find("service", "industr", "category", "job");
-  const lv = find("last", "visit", "date");
+  const lv = head.findIndex((h) => h !== "last name" && h !== "lastname" && /visit|date|last.?service|last.?contact/.test(h));
   return rows.slice(1).map((c) => ({
-    name: (c[n] ?? "").trim(),
+    name: [c[n] ?? "", first >= 0 && last >= 0 ? c[last] ?? "" : ""].filter(Boolean).join(" ").trim(),
     phone: (c[p] ?? "").trim(),
     industry: (c[ind] ?? "").trim() || "service",
     lastVisit: (c[lv] ?? "").trim(),
@@ -45,7 +35,7 @@ export function parseLeads(text: string): Lead[] {
 }
 
 export function firstName(name: string) {
-  return name.trim().split(/\s+/)[0] || "there";
+  return name.trim().split(/\s+/)[0]?.replace(/[,;]+$/, "") || "there";
 }
 
 export function renderSms(template: string, l: Lead) {
@@ -56,7 +46,7 @@ export function renderSms(template: string, l: Lead) {
     .replace(/\{lastvisit\}/gi, l.lastVisit || "a while back");
 }
 
-const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+const esc = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
 export function toCampaignCsv(leads: Lead[], template: string) {
   const lines = [["Name", "First Name", "Phone", "Industry", "Last Visit", "SMS Message"].join(",")];
@@ -65,7 +55,9 @@ export function toCampaignCsv(leads: Lead[], template: string) {
 }
 
 export function smsHref(phone: string, body: string) {
-  return `sms:${phone.replace(/[^\d+]/g, "")}?body=${encodeURIComponent(body)}`;
+  const normalized = phone.replace(/[^\d]/g, "");
+  if (!normalized) return "";
+  return `sms:${phone.trim().startsWith("+") ? "+" : ""}${normalized}?body=${encodeURIComponent(body)}`;
 }
 
 export function sampleCsv(): string {

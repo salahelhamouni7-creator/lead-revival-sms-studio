@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { isAppSumoCode, isValidCode, licenseRecord, redeemCode } from "@/lib/license";
-import { parseLeads, renderSms, sampleCsv, toCampaignCsv } from "@/lib/campaign";
+import { parseLeads, parseCsvRows, renderSms, sampleCsv, smsHref, SMS_TEMPLATES, toCampaignCsv } from "@/lib/campaign";
 
 describe("license codes", () => {
   it("accepts FAST-/DOPA-/DEAD- prefixes", () => {
@@ -40,12 +40,39 @@ describe("license codes", () => {
 describe("campaign", () => {
   it("parses quoted CSV and fills template", () => {
     const leads = parseLeads('Name,Phone,Service,Last Visit\n"Mike Smith",555-1,"HVAC, Repair",2024-01-01');
-    expect(leads[0]!.industry).toBe("HVAC, Repair");
-    expect(renderSms("Hey {name}, {industry}?", leads[0]!)).toBe("Hey Mike, hvac, repair?");
+    const lead = leads[0];
+    if (!lead) throw new Error("Expected a parsed lead");
+    expect(lead.industry).toBe("HVAC, Repair");
+    expect(renderSms("Hey {name}, {industry}?", lead)).toBe("Hey Mike, hvac, repair?");
   });
   it("sample has 50 leads and export has a row each", () => {
     const leads = parseLeads(sampleCsv());
     expect(leads).toHaveLength(50);
     expect(toCampaignCsv(leads, "Hi {name}").split("\n")).toHaveLength(51);
+  });
+  it("generates exactly 9 words for every built-in template and multi-word industries", () => {
+    for (const template of SMS_TEMPLATES) {
+      const message = renderSms(template, { name: "Salah El hamouni", phone: "+12125550101", industry: "Cosmetic Dentistry", lastVisit: "" });
+      expect(message.split(/\s+/)).toHaveLength(9);
+      expect(message).toContain("Salah");
+      expect(message).not.toContain("{");
+    }
+  });
+  it("creates one-tap SMS links with normalized phones and encoded messages", () => {
+    expect(smsHref("+1 (212) 555-0101", "Hi Salah, ready? & yes")).toBe("sms:+12125550101?body=Hi%20Salah%2C%20ready%3F%20%26%20yes");
+    expect(smsHref("unavailable", "Hi")).toBe("");
+  });
+  it("reads BOM, semicolon CSV and first/last name columns", () => {
+    expect(parseLeads('\uFEFFFirst Name;Last Name;Mobile;Service\r\nSalah;El hamouni;+12125550101;HVAC')).toEqual([{ name: "Salah El hamouni", phone: "+12125550101", industry: "HVAC", lastVisit: "" }]);
+    expect(() => parseLeads("Customer,Email\nSalah,hello@example.com")).toThrow("column headers");
+    expect(() => parseLeads('Name,Phone\n"Salah,123')).toThrow("quoted field");
+  });
+  it("exports every parsed lead and fully substituted messages", () => {
+    const leads = parseLeads('Name,Phone,Service\n"Salah, Jr",+12125550101,HVAC\nAnna,2125550102,Roofing');
+    const exported = parseCsvRows(toCampaignCsv(leads, SMS_TEMPLATES[0] ?? ""));
+    expect(exported).toHaveLength(3);
+    expect(exported[1]?.[0]).toBe("Salah, Jr");
+    expect(exported[1]?.[5]).toBe("Hey Salah, still need help? Let's get you booked.");
+    expect(exported[2]?.[5]).toBe("Hey Anna, still need help? Let's get you booked.");
   });
 });

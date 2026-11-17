@@ -1,9 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Shell, CHECKOUT_URL } from "@/components/Shell";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Shell, CHECKOUT_URL, AGENCY_CHECKOUT_URL } from "@/components/Shell";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { ClientReport } from "@/components/ClientReport";
+import { AgencyLogo } from "@/components/AgencyLogo";
+import { BRAND_KEY, DEFAULT_BRAND, restoreBrand, validLogo, type Brand } from "@/lib/branding";
+import { Download, Upload, RefreshCw, MessageSquare, Printer, Eye, X, ImagePlus } from "lucide-react";
 import { useLicense } from "@/lib/license";
 import {
-  DEFAULT_TEMPLATE, downloadText, parseLeads, renderSms, sampleCsv, smsHref, toCampaignCsv, type Lead,
+  DEFAULT_TEMPLATE, SMS_TEMPLATES, downloadText, parseLeads, renderSms, sampleCsv, smsHref, toCampaignCsv, type Lead,
 } from "@/lib/campaign";
 
 export const Route = createFileRoute("/dashboard")({
@@ -20,9 +26,6 @@ export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
 });
 
-const BRAND_KEY = "deadlead_brand";
-type Brand = { on: boolean; name: string; color: string };
-
 function Dashboard() {
   const { active, isAppSumo } = useLicense();
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -30,44 +33,63 @@ function Dashboard() {
   const [template, setTemplate] = useState(DEFAULT_TEMPLATE);
   const [drag, setDrag] = useState(false);
   const [error, setError] = useState("");
-  const [brand, setBrand] = useState<Brand>({ on: false, name: "", color: "#34d399" });
+  const [brand, setBrand] = useState<Brand>(DEFAULT_BRAND);
+  const [brandError, setBrandError] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
+  const [report, setReport] = useState(false);
+  const [reportDate, setReportDate] = useState("");
+  const [bookingRate, setBookingRate] = useState(4);
+  const [averageValue, setAverageValue] = useState(1500);
+  const [loading, setLoading] = useState(false);
+  const logoRef = useRef<HTMLInputElement>(null);
   const ref = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    try { const b = JSON.parse(localStorage.getItem(BRAND_KEY) ?? "null"); if (b) setBrand(b); } catch { /* ignore */ }
+    try { const b = restoreBrand(JSON.parse(localStorage.getItem(BRAND_KEY) ?? "null")); setBrand(b); setLogoUrl(b.logo.startsWith("https:") ? b.logo : ""); } catch { /* keep defaults */ }
+    setReportDate(new Date().toLocaleDateString());
   }, []);
-  const saveBrand = (b: Brand) => { setBrand(b); localStorage.setItem(BRAND_KEY, JSON.stringify(b)); };
+  const saveBrand = (b: Brand) => {
+    setBrand(b);
+    try { localStorage.setItem(BRAND_KEY, JSON.stringify(b)); setBrandError(""); }
+    catch { setBrandError("Branding applied, but this browser could not save it. Try a smaller logo or allow browser storage."); }
+  };
+  const uploadLogo = async (f?: File) => {
+    if (!f) return;
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(f.type) || f.size > 1024 * 1024) { setBrandError("Choose a PNG, JPG, WebP or GIF logo under 1 MB."); return; }
+    const reader = new FileReader();
+    reader.onload = () => { if (typeof reader.result === "string") { saveBrand({ ...brand, logo: reader.result }); setLogoUrl(""); } };
+    reader.onerror = () => setBrandError("This logo could not be read. Please choose it again.");
+    reader.readAsDataURL(f);
+  };
 
   const load = (text: string, name: string) => {
+    try {
     const parsed = parseLeads(text);
     if (!parsed.length) { setError("No rows found. Make sure the CSV has a header row with Name and Phone columns."); return; }
     setError(""); setLeads(parsed); setFile(name);
+    } catch (e) { setError(e instanceof Error ? e.message : "The CSV could not be read."); }
   };
   const handle = async (f?: File) => {
     if (!f) return;
     if (!f.name.toLowerCase().endsWith(".csv")) { setError("Please upload a .csv file (in Excel: File → Save As → CSV)."); return; }
-    load(await f.text(), f.name);
+    setLoading(true);
+    try { load(await f.text(), f.name); } catch { setError("The file could not be read. Please choose it again."); }
+    finally { setLoading(false); }
   };
 
   const rows = useMemo(() => leads.map((l) => ({ ...l, sms: renderSms(template, l) })), [leads, template]);
-  const words = renderSms(template, { name: "Mike", phone: "", industry: "HVAC", lastVisit: "" }).split(/\s+/).filter(Boolean).length;
+  const words = renderSms(template, leads[0] ?? { name: "", phone: "", industry: "service", lastVisit: "" }).split(/\s+/).filter(Boolean).length;
   const branded = brand.on && brand.name.trim();
   const title = branded ? `${brand.name} — Reactivation Dashboard` : "Reactivation Dashboard";
-  const style = brand.on ? ({ "--primary": brand.color, "--ring": brand.color } as CSSProperties) : undefined;
-  const industries = useMemo(() => {
-    const m = new Map<string, number>();
-    leads.forEach((l) => m.set(l.industry, (m.get(l.industry) ?? 0) + 1));
-    return [...m.entries()];
-  }, [leads]);
-  const est = Math.round(leads.length * 0.04);
+  const canExport = rows.length > 0 && template.trim().length > 0 && !/\{[^}]+\}/.test(renderSms(template, leads[0] ?? { name: "", phone: "", industry: "service", lastVisit: "" }));
 
   return (
-    <Shell>
-      <div style={style}>
+    <Shell brand={brand}>
+      <div>
         <section className="mx-auto max-w-6xl px-4 py-10 print:hidden">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
+              <div className="flex flex-wrap items-center gap-4">{brand.on && <AgencyLogo src={brand.logo} name={brand.name} />}<h1 className="min-w-0 break-words text-3xl font-bold sm:text-4xl">{title}</h1></div>
               <p className="text-muted-foreground">
                 {active
                   ? isAppSumo
@@ -76,57 +98,55 @@ function Dashboard() {
                   : "Free mode — redeem a code in the top bar to unlock Lifetime Access."}
               </p>
             </div>
-            {!active && <a href={CHECKOUT_URL} className="btn-primary">Get Lifetime License — $49</a>}
+            {!active && <Button asChild><a href={CHECKOUT_URL}>Get Lifetime License — $49</a></Button>}
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            <div className="panel p-5 sm:p-6 lg:col-span-2">
+            <div className="min-w-0 border-b py-5 lg:col-span-2">
               <h2 className="text-lg font-semibold">1. Upload your dead leads</h2>
               <div
                 onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
                 onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); handle(e.dataTransfer.files[0]); }}
                 onClick={() => ref.current?.click()}
+                role="button" tabIndex={0} aria-label="Upload leads CSV" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ref.current?.click(); } }}
                 className={`mt-4 cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition ${drag ? "border-primary bg-primary/10" : "hover:border-primary/50"}`}>
-                <div className="text-3xl">📄</div>
-                <p className="mt-2 font-semibold">{file ?? "Drop your CSV file here"}</p>
+                <Upload className="mx-auto h-8 w-8 text-primary" />
+                <p className="mt-2 break-words font-semibold">{loading ? "Reading CSV…" : file ?? "Choose CSV file"}</p>
                 <p className="text-xs text-muted-foreground">Columns: Name, Phone, Service/Industry, Last Visit</p>
                 <input ref={ref} type="file" accept=".csv" hidden onChange={(e) => { handle(e.target.files?.[0]); e.target.value = ""; }} />
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={() => load(sampleCsv(), "sample-50-leads.csv")} className="btn-ghost !py-2 text-sm">Load Sample 50 Leads CSV</button>
-                <button onClick={() => downloadText(sampleCsv(), "deadlead-sample.csv")} className="btn-ghost !py-2 text-sm">Download sample file</button>
+                <Button variant="outline" onClick={() => downloadText(sampleCsv(), "deadlead-sample.csv")}><Download />Download sample CSV</Button>
               </div>
               {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
             </div>
 
-            <div className="panel p-5 sm:p-6">
+            <div className="min-w-0 border-b py-5">
               <h2 className="text-lg font-semibold">2. SMS template</h2>
               <textarea value={template} onChange={(e) => setTemplate(e.target.value)} rows={4} aria-label="SMS template"
                 className="mt-4 w-full rounded-lg border bg-secondary px-3 py-2 text-sm outline-none focus:border-primary" />
-              <p className={`mt-1 font-mono text-[11px] ${words <= 10 ? "text-primary" : "text-gold"}`}>~{words} words {words <= 10 ? "· perfect length" : "· aim for 9"}</p>
-              <p className="mt-2 text-xs text-muted-foreground">Placeholders: {"{name}"} {"{fullname}"} {"{industry}"} {"{lastvisit}"}</p>
+              <p className={`mt-1 font-mono text-xs ${words === 9 ? "text-primary" : "text-gold"}`}>{words} words · {words === 9 ? "9-word SMS" : "Custom length"}</p>
+              {!canExport && rows.length > 0 && <p className="mt-2 text-sm text-destructive">Enter a message with no unknown merge fields before exporting or texting.</p>}
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {[DEFAULT_TEMPLATE, "Hi {name}, are you still thinking about {industry}?", "Hey {name}, want to get your {industry} booked this week?"].map((t) => (
-                  <button key={t} onClick={() => setTemplate(t)} className="rounded-full border px-2.5 py-1 text-[11px] hover:border-primary">{t.slice(0, 30)}…</button>
-                ))}
+                <Button variant="outline" onClick={() => setTemplate(SMS_TEMPLATES[(SMS_TEMPLATES.indexOf(template) + 1) % SMS_TEMPLATES.length] ?? DEFAULT_TEMPLATE)}><RefreshCw />Generate 9-word SMS</Button>
               </div>
             </div>
           </div>
 
-          <div className="panel mt-6 p-5 sm:p-6">
+          <div className="mt-6 border-b py-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">3. Campaign · {rows.length} leads</h2>
               <div className="flex flex-wrap gap-2">
-                <button disabled={!rows.length} onClick={() => downloadText(toCampaignCsv(leads, template), "reactivation-campaign.csv")}
-                  className="btn-primary !py-2 text-sm disabled:opacity-40">Export Reactivation Campaign (.CSV)</button>
+                <Button disabled={!canExport} onClick={() => downloadText(toCampaignCsv(leads, template), "reactivation-campaign.csv")} className="h-auto min-h-10 whitespace-normal"><Download />Export Reactivation Campaign (.CSV)</Button>
               </div>
             </div>
             {rows.length === 0 ? (
-              <p className="mt-6 text-center text-sm text-muted-foreground">Upload a CSV or load the sample to generate messages.</p>
+              <p className="mt-6 text-sm text-muted-foreground">No leads uploaded yet.</p>
             ) : (
               <div className="mt-4 max-h-[560px] overflow-auto">
-                <table className="w-full min-w-[720px] text-sm">
+                <div className="divide-y md:hidden">{rows.map((r, k) => <article key={k} className="space-y-3 py-4"><h3 className="font-semibold">{r.name || r.phone}</h3><p className="break-words text-sm text-muted-foreground">{r.phone || "No phone number"} · {r.industry}{r.lastVisit ? ` · ${r.lastVisit}` : ""}</p><p className="break-words rounded-md bg-bubble p-3 text-sm">{r.sms}</p>{canExport && smsHref(r.phone, r.sms) ? <Button asChild><a href={smsHref(r.phone, r.sms)}><MessageSquare />Send SMS</a></Button> : <p className="text-sm text-muted-foreground">{!smsHref(r.phone, r.sms) ? "Phone number needed" : "Message needed"}</p>}</article>)}</div>
+                <table className="hidden w-full min-w-[720px] text-sm md:table">
                   <thead className="sticky top-0 bg-card text-left text-xs uppercase tracking-wider text-muted-foreground">
                     <tr><th className="py-2">Name</th><th>Phone</th><th>Industry</th><th>Last Visit</th><th>SMS</th><th></th></tr>
                   </thead>
@@ -139,7 +159,7 @@ function Dashboard() {
                         <td className="pr-2 text-xs text-muted-foreground">{r.lastVisit || "—"}</td>
                         <td className="pr-2"><div className="rounded-lg bg-bubble px-2.5 py-1.5">{r.sms}</div></td>
                         <td className="py-2">
-                          {r.phone ? <a href={smsHref(r.phone, r.sms)} className="btn-primary whitespace-nowrap !px-3 !py-1.5 text-xs">Send SMS</a> : null}
+                          {canExport && smsHref(r.phone, r.sms) ? <Button asChild size="sm"><a href={smsHref(r.phone, r.sms)}><MessageSquare />Send SMS</a></Button> : <span className="text-xs text-muted-foreground">{!smsHref(r.phone, r.sms) ? "Phone needed" : "Message needed"}</span>}
                         </td>
                       </tr>
                     ))}
@@ -149,45 +169,40 @@ function Dashboard() {
             )}
           </div>
 
-          <div className="panel mt-6 p-5 sm:p-6">
+          <div className="mt-6 py-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">4. White-Label Branding</h2>
+              <h2 className="text-lg font-semibold">4. White-Label Settings</h2>
               <label className="flex cursor-pointer items-center gap-2 text-sm">
-                <input type="checkbox" checked={brand.on} onChange={(e) => saveBrand({ ...brand, on: e.target.checked })} className="h-4 w-4 accent-primary" />
+                <Switch checked={brand.on} onCheckedChange={(on) => saveBrand({ ...brand, on })} aria-label="Enable agency mode" />
                 Enable agency mode
               </label>
             </div>
             {brand.on && (
-              <div className="mt-4 flex flex-wrap items-end gap-4">
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <label className="text-sm">Agency name
-                  <input value={brand.name} onChange={(e) => saveBrand({ ...brand, name: e.target.value })} placeholder="Acme Growth Agency"
-                    className="mt-1 block rounded-lg border bg-secondary px-3 py-2 text-sm outline-none focus:border-primary" />
+                  <input value={brand.name} maxLength={100} onChange={(e) => saveBrand({ ...brand, name: e.target.value })}
+                    className="mt-1 block w-full rounded-lg border bg-secondary px-3 py-2 text-sm outline-none focus:border-primary" />
                 </label>
                 <label className="text-sm">Primary color
                   <input type="color" value={brand.color} onChange={(e) => saveBrand({ ...brand, color: e.target.value })}
                     className="mt-1 block h-10 w-16 cursor-pointer rounded-lg border bg-secondary" />
                 </label>
-                <button onClick={() => window.print()} disabled={!rows.length} className="btn-primary !py-2 text-sm disabled:opacity-40">
-                  Print / Save Client ROI Report (PDF)
-                </button>
+                <label className="text-sm">Logo URL<input type="url" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} className="mt-1 block w-full rounded-lg border bg-secondary px-3 py-2" /></label>
+                <div className="flex flex-wrap items-end gap-2"><Button variant="outline" onClick={() => { if (!validLogo(logoUrl.trim()) || logoUrl.startsWith("data:")) { setBrandError("Enter a secure https:// image URL."); return; } saveBrand({ ...brand, logo: logoUrl.trim() }); }}>Apply logo URL</Button><Button variant="outline" onClick={() => logoRef.current?.click()}><ImagePlus />Upload logo</Button>{brand.logo && <Button variant="ghost" onClick={() => { saveBrand({ ...brand, logo: "" }); setLogoUrl(""); }}>Remove logo</Button>}<input ref={logoRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Upload agency logo" onChange={(e) => { uploadLogo(e.target.files?.[0]); e.target.value = ""; }} /></div>
+                <label className="text-sm">Projected booking rate (%)<input type="number" min="0" max="100" value={bookingRate} onChange={(e) => setBookingRate(Math.min(100, Math.max(0, Number(e.target.value) || 0)))} className="mt-1 block w-full rounded-lg border bg-secondary px-3 py-2" /></label>
+                <label className="text-sm">Average transaction value ($)<input type="number" min="0" value={averageValue} onChange={(e) => setAverageValue(Math.max(0, Number(e.target.value) || 0))} className="mt-1 block w-full rounded-lg border bg-secondary px-3 py-2" /></label>
+                <div className="flex flex-wrap gap-2 sm:col-span-2"><Button variant="outline" disabled={!rows.length} onClick={() => setReport(true)}><Eye />View Client ROI Report</Button><Button disabled={!rows.length} onClick={() => window.print()}><Printer />Print / Save PDF</Button></div>
               </div>
             )}
+            {brandError && <p role="alert" className="mt-3 text-sm text-destructive">{brandError}</p>}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t pt-6"><div><h3 className="font-semibold">Agency White-Label ($997)</h3><p className="mt-1 text-sm text-muted-foreground">Rebrand the tool and resell SMS reactivation to local clients for $500–$1,000/mo.</p></div><Button asChild><a href={AGENCY_CHECKOUT_URL}>Claim Agency License ($997)</a></Button></div>
           </div>
         </section>
 
         {/* Printable client ROI report */}
-        <section className="hidden p-8 text-sm print:block">
-          <h1 className="text-2xl font-bold" style={{ color: brand.color }}>{branded ? brand.name : "DeadLead AI"}</h1>
-          <p className="mt-1">Client Reactivation ROI Report · {new Date().toLocaleDateString()}</p>
-          <div className="mt-6 grid grid-cols-3 gap-4">
-            <div className="border p-3"><div className="text-xs">Leads in campaign</div><div className="text-xl font-bold">{leads.length}</div></div>
-            <div className="border p-3"><div className="text-xs">Expected bookings (~4%)</div><div className="text-xl font-bold">{est}</div></div>
-            <div className="border p-3"><div className="text-xs">Industries</div><div className="text-xl font-bold">{industries.length}</div></div>
-          </div>
-          <h2 className="mt-6 font-bold">Leads by industry</h2>
-          <ul className="mt-2">{industries.map(([k, v]) => <li key={k}>{k}: {v}</li>)}</ul>
-          <h2 className="mt-6 font-bold">Message template</h2>
-          <p className="mt-1 italic">{template}</p>
+        <section className={`${report ? "block" : "hidden"} report-region print:block`}>
+          <div className="mx-auto flex max-w-4xl flex-wrap justify-between gap-2 px-6 py-4 print:hidden"><h2 className="font-semibold">Report preview</h2><div className="flex gap-2"><Button onClick={() => window.print()}><Printer />Print / Save PDF</Button><Button variant="outline" onClick={() => setReport(false)} aria-label="Close report"><X /></Button></div></div>
+          <ClientReport brand={brand} leads={leads} file={file} date={reportDate} bookingRate={bookingRate} averageValue={averageValue} />
         </section>
       </div>
     </Shell>
