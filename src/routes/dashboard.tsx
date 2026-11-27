@@ -84,7 +84,7 @@ function Dashboard() {
   const canExport = rows.length > 0 && template.trim().length > 0 && !/\{[^}]+\}/.test(renderSms(template, leads[0] ?? { name: "", phone: "", industry: "service", lastVisit: "" }));
 
   return (
-    <Shell brand={brand}>
+    <Shell brand={brand} featuredBadge>
       <div>
         <section className="mx-auto max-w-6xl px-4 py-10 print:hidden">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

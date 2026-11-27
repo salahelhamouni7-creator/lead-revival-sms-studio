@@ -108,7 +108,7 @@ function Calculator() {
 
 function Index() {
   return (
-    <Shell>
+    <Shell featuredBadge>
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 lg:grid-cols-2 lg:py-24">
         <div>
           <span className="inline-block rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-mono text-xs text-primary">AI DATABASE REACTIVATION</span>

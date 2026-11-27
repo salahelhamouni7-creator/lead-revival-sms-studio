@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { RedeemButton } from "@/components/RedeemModal";
 import { AgencyLogo } from "@/components/AgencyLogo";
+import { LaunchBuffBadge } from "@/components/LaunchBuffBadge";
 import { brandStyle, type Brand } from "@/lib/branding";
 import { Button } from "@/components/ui/button";
 
@@ -10,7 +11,7 @@ export const CHECKOUT_URL =
 export const AGENCY_CHECKOUT_URL =
   "https://dopamineos-pro.lemonsqueezy.com/checkout/buy/2cd881c1-16fe-42e9-9d2e-21f11e8d4eb1";
 
-export function Shell({ children, brand }: { children: ReactNode; brand?: Brand }) {
+export function Shell({ children, brand, featuredBadge }: { children: ReactNode; brand?: Brand; featuredBadge?: boolean }) {
   const nav = "text-sm text-muted-foreground hover:text-foreground transition-colors";
   return (
     <div className="min-h-screen" style={brand ? brandStyle(brand) : undefined}>
@@ -33,6 +34,11 @@ export function Shell({ children, brand }: { children: ReactNode; brand?: Brand 
       </header>
       <main>{children}</main>
       <footer className="print:hidden border-t py-8 text-center text-xs text-muted-foreground">
+        {featuredBadge ? (
+          <div className="mb-5 flex justify-center">
+            <LaunchBuffBadge />
+          </div>
+        ) : null}
         © 2026 {brand?.on && brand.name.trim() ? brand.name : "DeadLead AI"} · Reactivate the cash already in your CRM.
       </footer>
     </div>
