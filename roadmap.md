@@ -6,3 +6,7 @@
 # Scroll & pricing trust
 - [x] Scroll to top of the new page on every route change.
 - [x] Add FAQ answers and the 14-day money-back guarantee under the pricing cards.
+
+# LaunchBuff feature badge
+- [x] Show the "Featured on LaunchBuff" badge in the footer of the landing page and the dashboard.
+- [x] Republish the live site.
