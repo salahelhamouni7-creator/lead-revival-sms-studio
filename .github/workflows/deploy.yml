@@ -24,11 +24,25 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: npx vite build --base=./
-      - run: cp dist/index.html dist/404.html
+      - run: npm run build -- --base=./
+      - name: Prepare output
+        run: |
+          if [ -f dist/index.html ]; then
+            cp dist/index.html dist/404.html
+            echo "OUT_DIR=dist" >> $GITHUB_ENV
+          elif [ -f dist/public/index.html ]; then
+            cp dist/public/index.html dist/public/404.html
+            echo "OUT_DIR=dist/public" >> $GITHUB_ENV
+          elif [ -f build/index.html ]; then
+            cp build/index.html build/404.html
+            echo "OUT_DIR=build" >> $GITHUB_ENV
+          else
+            ls -la
+            exit 1
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ${{ env.OUT_DIR }}
   deploy:
     environment:
       name: github-pages
