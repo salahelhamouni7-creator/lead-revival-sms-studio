@@ -27,22 +27,19 @@ jobs:
       - run: npm run build -- --base=./
       - name: Prepare output
         run: |
-          if [ -f dist/index.html ]; then
-            cp dist/index.html dist/404.html
-            echo "OUT_DIR=dist" >> $GITHUB_ENV
-          elif [ -f dist/public/index.html ]; then
-            cp dist/public/index.html dist/public/404.html
-            echo "OUT_DIR=dist/public" >> $GITHUB_ENV
-          elif [ -f build/index.html ]; then
-            cp build/index.html build/404.html
-            echo "OUT_DIR=build" >> $GITHUB_ENV
-          else
-            ls -la
+          INDEX_FILE=$(find .output dist build -maxdepth 3 -name "index.html" 2>/dev/null | head -n 1)
+          if [ -z "$INDEX_FILE" ]; then
+            find .output -maxdepth 3 2>/dev/null
             exit 1
           fi
+          OUT_DIR=$(dirname "$INDEX_FILE")
+          mkdir -p pages_dist
+          cp -r "$OUT_DIR"/. pages_dist/
+          cp pages_dist/index.html pages_dist/404.html
+          touch pages_dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ env.OUT_DIR }}
+          path: ./pages_dist
   deploy:
     environment:
       name: github-pages
